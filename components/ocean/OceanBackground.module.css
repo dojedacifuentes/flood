@@ -1,0 +1,614 @@
+.background {
+  --video-x: 0px;
+  --video-y: 0px;
+  --fog-x: 0px;
+  --fog-y: 0px;
+  --light-x: 0px;
+  --light-y: 0px;
+  --particle-x: 0px;
+  --particle-y: 0px;
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  background: #031820;
+}
+
+.fallback,
+.colorGrade,
+.depthFog,
+.lightLayer,
+.caustics,
+.particleLayer,
+.vignette,
+.noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fallback {
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(98, 158, 154, 0.3) 0%, transparent 45%),
+    radial-gradient(ellipse at 14% 32%, rgba(22, 82, 91, 0.44) 0%, transparent 50%),
+    linear-gradient(180deg, #174b56 0%, #0a303d 38%, #051f2a 68%, #031820 100%);
+}
+
+.videoMotion {
+  position: absolute;
+  z-index: 1;
+  inset: -4.5%;
+  overflow: hidden;
+  transform: translate3d(var(--video-x), var(--video-y), 0) scale(1.035);
+  transform-origin: 50% 48%;
+  will-change: transform;
+  animation: cameraDrift 32s ease-in-out infinite alternate;
+}
+
+.videoSet {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.25s ease;
+}
+
+.videoReady {
+  opacity: 1;
+}
+
+.videoFailed {
+  opacity: 0;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  object-position: center center;
+  pointer-events: none;
+  transition: opacity 900ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+
+.colorGrade {
+  z-index: 2;
+  background:
+    radial-gradient(ellipse at 58% 2%, rgba(206, 206, 156, 0.08) 0%, transparent 36%),
+    linear-gradient(112deg, rgba(4, 35, 46, 0.15) 4%, rgba(29, 91, 93, 0.08) 48%, rgba(5, 28, 42, 0.23) 100%),
+    linear-gradient(180deg, rgba(29, 87, 92, 0.04) 0%, rgba(2, 22, 31, 0.24) 100%);
+  mix-blend-mode: multiply;
+}
+
+.colorGrade::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: radial-gradient(ellipse at 46% 22%, rgba(88, 151, 147, 0.1), transparent 54%);
+  mix-blend-mode: screen;
+}
+
+.depthFog {
+  z-index: 3;
+  inset: -2%;
+  opacity: 0.72;
+  background:
+    radial-gradient(ellipse at 36% 42%, rgba(35, 94, 101, 0.1) 0%, transparent 57%),
+    radial-gradient(ellipse at 78% 66%, rgba(4, 29, 41, 0.28) 0%, transparent 52%),
+    linear-gradient(180deg, transparent 0%, rgba(3, 24, 34, 0.08) 52%, rgba(2, 18, 27, 0.34) 100%);
+  transform: translate3d(var(--fog-x), var(--fog-y), 0) scale(1.025);
+  transition: transform 90ms linear;
+}
+
+.lightLayer {
+  z-index: 4;
+  inset: -8% -4% 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translate3d(var(--light-x), var(--light-y), 0);
+  animation: surfaceReveal 1.6s ease 120ms forwards;
+}
+
+.lightBloom {
+  position: absolute;
+  top: -21%;
+  left: 4%;
+  width: 92%;
+  height: 57%;
+  border-radius: 50%;
+  opacity: 0.5;
+  background: radial-gradient(ellipse, rgba(191, 218, 197, 0.17), rgba(104, 169, 158, 0.055) 43%, transparent 73%);
+  filter: blur(16px);
+  animation: bloomBreathe 24s ease-in-out infinite alternate;
+}
+
+.lightRay {
+  position: absolute;
+  top: -24%;
+  height: 116%;
+  border-radius: 42% 58% 68% 32%;
+  opacity: 0.18;
+  transform-origin: 50% 0;
+  filter: blur(24px);
+  mix-blend-mode: screen;
+}
+
+.lightRayOne {
+  left: 6%;
+  width: 34%;
+  background: linear-gradient(166deg, rgba(206, 232, 215, 0.22), rgba(102, 176, 168, 0.07) 38%, transparent 76%);
+  transform: rotate(-7deg) scaleX(0.84);
+  animation: rayOne 29s ease-in-out infinite alternate;
+}
+
+.lightRayTwo {
+  left: 39%;
+  width: 27%;
+  background: linear-gradient(174deg, rgba(206, 228, 208, 0.19), rgba(95, 166, 161, 0.055) 42%, transparent 78%);
+  transform: rotate(5deg) scaleX(1.12);
+  animation: rayTwo 35s ease-in-out -8s infinite alternate;
+}
+
+.lightRayThree {
+  right: 3%;
+  width: 25%;
+  opacity: 0.12;
+  background: linear-gradient(187deg, rgba(196, 222, 208, 0.18), rgba(80, 153, 151, 0.045) 46%, transparent 80%);
+  transform: rotate(10deg) scaleX(0.9);
+  animation: rayThree 26s ease-in-out -14s infinite alternate;
+}
+
+.caustics {
+  z-index: 5;
+  height: 46%;
+  overflow: hidden;
+  opacity: 0.2;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.78) 48%, transparent 100%);
+}
+
+.causticFieldOne,
+.causticFieldTwo {
+  position: absolute;
+  inset: -26% -12% 0;
+  background:
+    radial-gradient(ellipse at 12% 28%, transparent 0 17%, rgba(188, 222, 208, 0.12) 19%, transparent 22%),
+    radial-gradient(ellipse at 34% 9%, transparent 0 21%, rgba(165, 213, 204, 0.1) 23%, transparent 26%),
+    radial-gradient(ellipse at 56% 32%, transparent 0 18%, rgba(192, 221, 205, 0.09) 20%, transparent 23%),
+    radial-gradient(ellipse at 76% 12%, transparent 0 24%, rgba(160, 208, 200, 0.09) 26%, transparent 29%),
+    radial-gradient(ellipse at 93% 35%, transparent 0 16%, rgba(191, 219, 205, 0.08) 18%, transparent 22%);
+  background-size: 42% 52%, 48% 58%, 37% 48%, 53% 62%, 39% 50%;
+  transform: rotate(-2deg) scale(1.08);
+  filter: blur(1.2px);
+  animation: causticWander 27s ease-in-out infinite alternate;
+}
+
+.causticFieldTwo {
+  inset: -16% -18% -8%;
+  opacity: 0.7;
+  transform: rotate(3deg) scale(1.2);
+  animation: causticWanderTwo 33s ease-in-out -10s infinite alternate;
+}
+
+.particleLayer {
+  z-index: 6;
+  inset: -10px;
+  transform: translate3d(var(--particle-x), var(--particle-y), 0);
+  will-change: transform;
+}
+
+.particleCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.82;
+}
+
+.vignette {
+  z-index: 7;
+  background:
+    linear-gradient(180deg, rgba(1, 18, 25, 0.04) 0%, transparent 31%, rgba(1, 16, 24, 0.28) 100%),
+    radial-gradient(ellipse at 50% 43%, transparent 35%, rgba(0, 14, 22, 0.11) 66%, rgba(0, 12, 19, 0.42) 112%);
+}
+
+.noise {
+  z-index: 8;
+  inset: -18%;
+  width: 136%;
+  height: 136%;
+  opacity: 0.026;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.62'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+  animation: grainShift 1.7s steps(2, end) infinite;
+}
+
+.interfaceLayer {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding:
+    max(2rem, env(safe-area-inset-top))
+    max(1.35rem, env(safe-area-inset-right))
+    max(2rem, env(safe-area-inset-bottom))
+    max(1.35rem, env(safe-area-inset-left));
+  pointer-events: none;
+  text-align: center;
+  transition:
+    opacity 1.05s ease,
+    visibility 0s linear 0s,
+    transform 1.05s var(--ease-submerge);
+}
+
+.interfaceContent {
+  position: relative;
+  width: min(46rem, 100%);
+  padding: clamp(1.7rem, 4vw, 3.4rem) clamp(0.2rem, 3vw, 2.4rem);
+  pointer-events: auto;
+  text-wrap: balance;
+}
+
+.interfaceContent::before {
+  position: absolute;
+  z-index: -1;
+  inset: -8% -4%;
+  border-radius: 50%;
+  content: "";
+  opacity: 0.78;
+  background: radial-gradient(ellipse, rgba(2, 24, 33, 0.31) 0%, rgba(2, 24, 33, 0.11) 51%, transparent 74%);
+  filter: blur(8px);
+}
+
+.eyebrow {
+  margin: 0 0 clamp(1rem, 2.2vw, 1.45rem);
+  color: rgba(219, 237, 231, 0.64);
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  text-shadow: 0 2px 16px rgba(0, 13, 20, 0.48);
+  animation: interfaceRise 1.15s var(--ease-submerge) 0.32s both;
+}
+
+.interfaceContent h1 {
+  margin: 0;
+  color: rgba(244, 249, 244, 0.96);
+  font-family: Iowan Old Style, Baskerville, "Times New Roman", Times, serif;
+  font-size: clamp(3.15rem, 7.2vw, 6.6rem);
+  font-weight: 400;
+  letter-spacing: 0.012em;
+  line-height: 0.94;
+  text-shadow:
+    0 2px 22px rgba(0, 16, 24, 0.48),
+    0 10px 54px rgba(0, 13, 21, 0.34);
+  animation: interfaceRise 1.25s var(--ease-submerge) 0.12s both;
+}
+
+.contemplativeCopy {
+  max-width: 36rem;
+  margin: clamp(1.25rem, 3vw, 1.9rem) auto 0;
+  color: rgba(229, 239, 235, 0.78);
+  font-family: Iowan Old Style, Baskerville, "Times New Roman", Times, serif;
+  font-size: clamp(0.98rem, 1.45vw, 1.2rem);
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  line-height: 1.58;
+  text-shadow: 0 2px 18px rgba(0, 14, 21, 0.64);
+  animation: interfaceRise 1.2s var(--ease-submerge) 0.44s both;
+}
+
+.enterButton {
+  position: relative;
+  display: inline-flex;
+  min-width: 7.7rem;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.72rem;
+  margin-top: clamp(1.75rem, 4vw, 2.55rem);
+  padding: 0.72rem 1.22rem 0.72rem 1.38rem;
+  border: 1px solid rgba(211, 237, 230, 0.24);
+  border-radius: 999px;
+  outline: none;
+  background: rgba(5, 37, 46, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(238, 255, 250, 0.07),
+    0 12px 35px rgba(0, 14, 22, 0.17);
+  color: rgba(239, 247, 243, 0.9);
+  cursor: pointer;
+  font-size: 0.73rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  backdrop-filter: blur(9px) saturate(112%);
+  transition:
+    border-color 500ms ease,
+    background 500ms ease,
+    box-shadow 500ms ease,
+    transform 500ms var(--ease-submerge);
+  animation: interfaceRise 1.2s var(--ease-submerge) 0.68s both;
+}
+
+.buttonLine {
+  display: block;
+  width: 1.35rem;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(211, 237, 230, 0.24), rgba(226, 245, 239, 0.82));
+  transform-origin: left;
+  transition: transform 500ms var(--ease-submerge);
+}
+
+.enterButton:hover {
+  border-color: rgba(220, 242, 236, 0.42);
+  background: rgba(11, 53, 61, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(238, 255, 250, 0.1),
+    0 14px 38px rgba(0, 13, 20, 0.24);
+  transform: translateY(-2px);
+}
+
+.enterButton:hover .buttonLine {
+  transform: scaleX(1.18);
+}
+
+.enterButton:focus-visible,
+.returnButton:focus-visible {
+  outline: 2px solid var(--ocean-focus);
+  outline-offset: 4px;
+}
+
+.interfaceHidden {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.995);
+  transition:
+    opacity 1.05s ease,
+    visibility 0s linear 1.05s,
+    transform 1.05s var(--ease-submerge);
+}
+
+.interfaceHidden .interfaceContent {
+  pointer-events: none;
+}
+
+.returnButton {
+  position: fixed;
+  z-index: 21;
+  right: max(1.15rem, env(safe-area-inset-right));
+  bottom: max(1.15rem, env(safe-area-inset-bottom));
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(213, 238, 232, 0.18);
+  border-radius: 50%;
+  outline: none;
+  opacity: 0;
+  background: rgba(3, 31, 40, 0.22);
+  box-shadow: inset 0 1px 0 rgba(239, 255, 250, 0.06);
+  cursor: pointer;
+  pointer-events: none;
+  transform: scale(0.82);
+  backdrop-filter: blur(8px);
+  transition:
+    opacity 700ms ease,
+    transform 700ms var(--ease-submerge),
+    border-color 400ms ease,
+    background 400ms ease;
+}
+
+.returnButton span {
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: rgba(221, 241, 235, 0.76);
+  box-shadow: 0 0 12px rgba(173, 221, 211, 0.45);
+}
+
+.returnButton:hover {
+  border-color: rgba(220, 242, 236, 0.38);
+  background: rgba(8, 47, 56, 0.34);
+  transform: scale(1.04);
+}
+
+.returnVisible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+  animation: returnReveal 700ms var(--ease-submerge) 650ms both;
+}
+
+@keyframes cameraDrift {
+  0% {
+    transform: translate3d(calc(var(--video-x) - 3px), calc(var(--video-y) + 2px), 0) scale(1.025);
+  }
+  50% {
+    transform: translate3d(calc(var(--video-x) + 2px), calc(var(--video-y) - 2px), 0) scale(1.038);
+  }
+  100% {
+    transform: translate3d(calc(var(--video-x) + 4px), calc(var(--video-y) + 1px), 0) scale(1.05);
+  }
+}
+
+@keyframes surfaceReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes bloomBreathe {
+  from { opacity: 0.36; transform: translate3d(-1.2%, 0, 0) scale(0.96); }
+  to { opacity: 0.58; transform: translate3d(1.6%, 2.4%, 0) scale(1.04); }
+}
+
+@keyframes rayOne {
+  from { opacity: 0.13; transform: translate3d(-1%, -1%, 0) rotate(-8deg) scaleX(0.8); }
+  to { opacity: 0.2; transform: translate3d(3%, 2%, 0) rotate(-4deg) scaleX(0.93); }
+}
+
+@keyframes rayTwo {
+  from { opacity: 0.11; transform: translate3d(1%, 0, 0) rotate(6deg) scaleX(1.04); }
+  to { opacity: 0.18; transform: translate3d(-3%, 3%, 0) rotate(2deg) scaleX(1.18); }
+}
+
+@keyframes rayThree {
+  from { opacity: 0.08; transform: translate3d(2%, -1%, 0) rotate(11deg) scaleX(0.84); }
+  to { opacity: 0.14; transform: translate3d(-2%, 2%, 0) rotate(7deg) scaleX(0.98); }
+}
+
+@keyframes causticWander {
+  from { opacity: 0.66; transform: translate3d(-2%, -1%, 0) rotate(-3deg) scale(1.05); }
+  to { opacity: 0.92; transform: translate3d(3%, 3%, 0) rotate(1deg) scale(1.14); }
+}
+
+@keyframes causticWanderTwo {
+  from { opacity: 0.42; transform: translate3d(3%, 0, 0) rotate(4deg) scale(1.16); }
+  to { opacity: 0.68; transform: translate3d(-2%, 2%, 0) rotate(1deg) scale(1.24); }
+}
+
+@keyframes grainShift {
+  0% { transform: translate3d(-1.5%, -1%, 0); }
+  25% { transform: translate3d(1%, -1.5%, 0); }
+  50% { transform: translate3d(-0.5%, 1.5%, 0); }
+  75% { transform: translate3d(1.5%, 0.5%, 0); }
+  100% { transform: translate3d(-1%, 1%, 0); }
+}
+
+@keyframes interfaceRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes returnReveal {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 700px) {
+  .videoMotion {
+    inset: -3.5%;
+  }
+
+  .colorGrade {
+    background:
+      radial-gradient(ellipse at 58% 2%, rgba(206, 206, 156, 0.055) 0%, transparent 34%),
+      linear-gradient(180deg, rgba(16, 63, 70, 0.025) 0%, rgba(2, 22, 31, 0.24) 100%);
+  }
+
+  .depthFog {
+    opacity: 0.6;
+  }
+
+  .lightRay {
+    filter: blur(17px);
+  }
+
+  .caustics {
+    opacity: 0.14;
+  }
+
+  .noise {
+    opacity: 0.018;
+    animation-duration: 2.4s;
+  }
+
+  .interfaceLayer {
+    align-items: center;
+    padding-top: max(4.5rem, env(safe-area-inset-top));
+    padding-bottom: max(4.5rem, env(safe-area-inset-bottom));
+  }
+
+  .interfaceContent {
+    width: min(32rem, 100%);
+    padding-inline: 0.3rem;
+  }
+
+  .interfaceContent::before {
+    inset: -15% -8%;
+    opacity: 0.66;
+  }
+
+  .eyebrow {
+    letter-spacing: 0.22em;
+  }
+
+  .interfaceContent h1 {
+    font-size: clamp(3rem, 14vw, 4.75rem);
+    line-height: 0.97;
+  }
+
+  .contemplativeCopy {
+    max-width: 27rem;
+    font-size: clamp(0.95rem, 4vw, 1.08rem);
+    line-height: 1.52;
+  }
+}
+
+@media (max-width: 390px) {
+  .interfaceContent h1 {
+    font-size: clamp(2.85rem, 13.5vw, 3.45rem);
+  }
+
+  .contemplativeCopy {
+    max-width: 19rem;
+  }
+
+  .enterButton {
+    min-height: 2.8rem;
+    margin-top: 1.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videoMotion {
+    transform: scale(1.03);
+    animation: none;
+  }
+
+  .depthFog,
+  .lightLayer,
+  .particleLayer {
+    transform: none;
+  }
+
+  .lightLayer {
+    opacity: 1;
+    animation: none;
+  }
+
+  .lightBloom,
+  .lightRay,
+  .causticFieldOne,
+  .causticFieldTwo,
+  .noise {
+    animation: none;
+  }
+
+  .video,
+  .videoSet,
+  .interfaceLayer,
+  .enterButton,
+  .returnButton,
+  .buttonLine {
+    transition-duration: 1ms;
+  }
+
+  .eyebrow,
+  .interfaceContent h1,
+  .contemplativeCopy,
+  .enterButton,
+  .returnVisible {
+    animation: none;
+  }
+}

@@ -1,4 +1,9 @@
 node_modules
 dist
+.next
+out
+.open-next
+.vercel
+*.tsbuildinfo
 *.local
 .DS_Store

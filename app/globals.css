@@ -1,0 +1,66 @@
+:root {
+  color-scheme: dark;
+  --ocean-ink: #f0f7f3;
+  --ocean-muted: rgba(226, 239, 236, 0.78);
+  --ocean-focus: #b9e5da;
+  --ease-submerge: cubic-bezier(0.22, 0.75, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #031820;
+}
+
+body {
+  color: var(--ocean-ink);
+  font-family: Avenir, "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  color: #f7fffc;
+  background: rgba(75, 156, 151, 0.55);
+}
+
+.experience {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #031820;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-iteration-count: 1 !important;
+  }
+}
