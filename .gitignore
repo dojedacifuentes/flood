@@ -4,6 +4,7 @@ dist
 out
 .open-next
 .vercel
+.wrangler
 *.tsbuildinfo
 *.local
 .DS_Store
