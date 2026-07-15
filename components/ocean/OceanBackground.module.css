@@ -308,6 +308,10 @@
   animation: interfaceRise 1.2s var(--ease-submerge) 0.44s both;
 }
 
+.contemplativeCopy strong {
+  font-weight: 600;
+}
+
 .enterButton {
   position: relative;
   display: inline-flex;

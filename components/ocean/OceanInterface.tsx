@@ -15,18 +15,17 @@ export function OceanInterface() {
         inert={immersed}
       >
         <div className={styles.interfaceContent}>
-          <p className={styles.eyebrow}>Una pausa bajo el agua</p>
-          <h1 id="ocean-title">Bajo la superficie</h1>
+          <h1 id="ocean-title">hola danielle</h1>
           <p className={styles.contemplativeCopy}>
-            Hay lugares que solo existen cuando dejamos de apresurarnos.
+            <strong>te guardé unos tonos de azul aquí</strong>
           </p>
           <button
             className={styles.enterButton}
             type="button"
             onClick={() => setImmersed(true)}
-            aria-label="Ocultar el texto y contemplar el mar"
+            aria-label="Tocar el mar y ocultar el texto"
           >
-            <span>Entrar</span>
+            <span>toca el mar</span>
             <span className={styles.buttonLine} aria-hidden="true" />
           </button>
         </div>

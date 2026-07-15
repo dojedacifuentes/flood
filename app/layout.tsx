@@ -3,9 +3,8 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const title = "Bajo la superficie";
-const description =
-  "Una pausa submarina: una experiencia visual serena, profunda y contemplativa.";
+const title = "hola danielle";
+const description = "te guardé unos tonos de azul aquí";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -46,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: socialImage,
           width: 1536,
           height: 1024,
-          alt: "Una mirada silenciosa bajo la superficie del océano",
+          alt: "hola danielle — te guardé unos tonos de azul aquí",
         },
       ],
     },

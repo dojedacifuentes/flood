@@ -1,6 +1,6 @@
-# Bajo la superficie
+# hola danielle
 
-Experiencia web inmersiva construida con Next.js, React y TypeScript. El video submarino ocupa toda la ventana y se complementa con luz, niebla, partículas Canvas y una interfaz contemplativa mínima.
+“Te guardé unos tonos de azul aquí”. Experiencia web inmersiva construida con Next.js, React y TypeScript. El video submarino ocupa toda la ventana y se complementa con luz, niebla, partículas Canvas y una interfaz contemplativa mínima.
 
 ## Desarrollo local
 
