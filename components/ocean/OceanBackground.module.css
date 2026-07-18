@@ -312,6 +312,15 @@
   font-weight: 600;
 }
 
+.interfaceActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.72rem;
+  margin-top: clamp(1.75rem, 4vw, 2.55rem);
+}
+
 .enterButton {
   position: relative;
   display: inline-flex;
@@ -320,7 +329,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.72rem;
-  margin-top: clamp(1.75rem, 4vw, 2.55rem);
+  margin-top: 0;
   padding: 0.72rem 1.22rem 0.72rem 1.38rem;
   border: 1px solid rgba(211, 237, 230, 0.24);
   border-radius: 999px;
@@ -342,6 +351,50 @@
     box-shadow 500ms ease,
     transform 500ms var(--ease-submerge);
   animation: interfaceRise 1.2s var(--ease-submerge) 0.68s both;
+}
+
+.soundButton {
+  min-width: 11.6rem;
+  background: rgba(3, 29, 39, 0.18);
+  animation-delay: 0.8s;
+}
+
+.soundButtonActive {
+  border-color: rgba(207, 239, 231, 0.42);
+  background: rgba(12, 57, 65, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(238, 255, 250, 0.1),
+    0 0 30px rgba(118, 193, 183, 0.08);
+}
+
+.audioBars {
+  display: inline-flex;
+  height: 0.78rem;
+  align-items: center;
+  gap: 0.14rem;
+}
+
+.audioBars span {
+  width: 1px;
+  height: 0.34rem;
+  background: rgba(226, 245, 239, 0.78);
+  transform-origin: center;
+}
+
+.audioBars span:nth-child(2) {
+  height: 0.68rem;
+}
+
+.soundButtonActive .audioBars span {
+  animation: oceanSoundBar 1.15s ease-in-out infinite alternate;
+}
+
+.soundButtonActive .audioBars span:nth-child(2) {
+  animation-delay: -0.38s;
+}
+
+.soundButtonActive .audioBars span:nth-child(3) {
+  animation-delay: -0.72s;
 }
 
 .buttonLine {
@@ -499,6 +552,11 @@
   to { opacity: 1; transform: scale(1); }
 }
 
+@keyframes oceanSoundBar {
+  from { transform: scaleY(0.52); opacity: 0.62; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+
 @media (max-width: 700px) {
   .videoMotion {
     inset: -3.5%;
@@ -568,9 +626,13 @@
     max-width: 19rem;
   }
 
+  .interfaceActions {
+    flex-direction: column;
+    margin-top: 1.65rem;
+  }
+
   .enterButton {
     min-height: 2.8rem;
-    margin-top: 1.65rem;
   }
 }
 
@@ -603,6 +665,7 @@
   .videoSet,
   .interfaceLayer,
   .enterButton,
+  .soundButton,
   .returnButton,
   .buttonLine {
     transition-duration: 1ms;
@@ -612,6 +675,7 @@
   .interfaceContent h1,
   .contemplativeCopy,
   .enterButton,
+  .soundButtonActive .audioBars span,
   .returnVisible {
     animation: none;
   }

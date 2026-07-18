@@ -23,4 +23,4 @@ npm run build
 
 El archivo original está integrado sin conversión en `public/videos/ocean.mp4` y se sirve desde `/videos/ocean.mp4`.
 
-La reproducción usa dos elementos de video para suavizar el cambio de fin a inicio. El loop nativo permanece activo como respaldo cuando el crossfade no puede iniciarse.
+La reproducción usa dos elementos de video para suavizar el cambio de fin a inicio. El loop nativo permanece activo como respaldo cuando el crossfade no puede iniciarse. El sonido original comienza silenciado y se activa únicamente al pulsar “escuchar el mar”.

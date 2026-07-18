@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./OceanBackground.module.css";
+import { OCEAN_AUDIO_EVENT, type OceanAudioDetail } from "./oceanAudio";
 
 const SOURCE = "/videos/ocean.mp4";
 const CROSSFADE_LEAD_SECONDS = 1.05;
 const CROSSFADE_DURATION_MS = 900;
+const OCEAN_VOLUME = 0.36;
 
 function playQuietly(video: HTMLVideoElement): void {
   void video.play().catch(() => {
@@ -23,8 +25,10 @@ export function OceanVideo() {
   const activeIndexRef = useRef<0 | 1>(0);
   const crossfadeCapableRef = useRef(true);
   const reducedMotionRef = useRef(false);
+  const soundEnabledRef = useRef(false);
   const [isReady, setIsReady] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -34,14 +38,61 @@ export function OceanVideo() {
     let transitioning = false;
     let monitorFrame = 0;
     let crossfadeFrame = 0;
+    let audioFrame = 0;
     let transitionTimer = 0;
 
     const videos = () => videosRef.current;
 
+    const mutePlayer = (video: HTMLVideoElement) => {
+      video.volume = 0;
+      video.muted = true;
+    };
+
+    const animateAudio = (
+      targets: Array<{ video: HTMLVideoElement; volume: number }>,
+      duration: number,
+      onComplete?: () => void,
+    ) => {
+      window.cancelAnimationFrame(audioFrame);
+      audioFrame = 0;
+
+      const startedAt = window.performance.now();
+      const startingVolumes = targets.map(({ video }) => video.volume);
+
+      targets.forEach(({ video, volume }) => {
+        if (volume > 0 || video.volume > 0) video.muted = false;
+      });
+
+      const step = (now: number) => {
+        if (destroyed) return;
+
+        const progress = Math.min((now - startedAt) / duration, 1);
+        const easedProgress = 1 - (1 - progress) ** 3;
+
+        targets.forEach(({ video, volume }, index) => {
+          const nextVolume =
+            startingVolumes[index] +
+            (volume - startingVolumes[index]) * easedProgress;
+          video.volume = Math.min(1, Math.max(0, nextVolume));
+        });
+
+        if (progress < 1) {
+          audioFrame = window.requestAnimationFrame(step);
+        } else {
+          audioFrame = 0;
+          onComplete?.();
+        }
+      };
+
+      audioFrame = window.requestAnimationFrame(step);
+    };
+
     const clearTransitionWork = () => {
       window.cancelAnimationFrame(crossfadeFrame);
+      window.cancelAnimationFrame(audioFrame);
       window.clearTimeout(transitionTimer);
       crossfadeFrame = 0;
+      audioFrame = 0;
       transitionTimer = 0;
       transitioning = false;
     };
@@ -53,8 +104,12 @@ export function OceanVideo() {
       players.forEach((player, index) => {
         if (!player) return;
         player.style.opacity = index === activeIndex ? "1" : "0";
-        if (index !== activeIndex) {
+        if (index === activeIndex) {
+          player.muted = !soundEnabledRef.current;
+          player.volume = soundEnabledRef.current ? OCEAN_VOLUME : 0;
+        } else {
           player.pause();
+          mutePlayer(player);
           try {
             player.currentTime = 0;
           } catch {
@@ -94,6 +149,17 @@ export function OceanVideo() {
         return;
       }
 
+      if (soundEnabledRef.current) {
+        outgoing.muted = false;
+        outgoing.volume = Math.max(outgoing.volume, OCEAN_VOLUME);
+        // Start the second player muted so its delayed play remains compatible
+        // with autoplay policies; it becomes audible only after playback starts.
+        incoming.muted = true;
+        incoming.volume = 0;
+      } else {
+        mutePlayer(incoming);
+      }
+
       void incoming
         .play()
         .then(() => {
@@ -106,8 +172,23 @@ export function OceanVideo() {
             // background timers from reviving the outgoing player.
             activeIndexRef.current = incomingIndex;
 
+            if (soundEnabledRef.current) {
+              incoming.muted = false;
+              animateAudio(
+                [
+                  { video: outgoing, volume: 0 },
+                  { video: incoming, volume: OCEAN_VOLUME },
+                ],
+                CROSSFADE_DURATION_MS,
+                () => mutePlayer(outgoing),
+              );
+            }
+
             transitionTimer = window.setTimeout(() => {
               outgoing.pause();
+              mutePlayer(outgoing);
+              incoming.muted = !soundEnabledRef.current;
+              incoming.volume = soundEnabledRef.current ? OCEAN_VOLUME : 0;
               try {
                 outgoing.currentTime = 0;
               } catch {
@@ -120,8 +201,11 @@ export function OceanVideo() {
         })
         .catch(() => {
           incoming.pause();
+          mutePlayer(incoming);
           incoming.style.opacity = "0";
           outgoing.style.opacity = "1";
+          outgoing.muted = !soundEnabledRef.current;
+          outgoing.volume = soundEnabledRef.current ? OCEAN_VOLUME : 0;
           transitioning = false;
           crossfadeCapableRef.current = false;
         });
@@ -158,6 +242,38 @@ export function OceanVideo() {
       const active = videos()[activeIndexRef.current];
       if (active?.paused) playQuietly(active);
       startMonitor();
+    };
+
+    const handleAudioRequest = (event: Event) => {
+      const enabled =
+        (event as CustomEvent<OceanAudioDetail>).detail?.enabled === true;
+      const players = videos().filter(
+        (video): video is HTMLVideoElement => video !== null,
+      );
+      const active = videos()[activeIndexRef.current];
+
+      soundEnabledRef.current = enabled;
+      setSoundEnabled(enabled);
+
+      if (!enabled) {
+        animateAudio(
+          players.map((video) => ({ video, volume: 0 })),
+          320,
+          () => players.forEach(mutePlayer),
+        );
+        return;
+      }
+
+      players.forEach((player) => {
+        if (player !== active) mutePlayer(player);
+      });
+
+      if (active) {
+        active.volume = 0;
+        active.muted = false;
+        if (!document.hidden && !reducedMotionRef.current) playQuietly(active);
+        animateAudio([{ video: active, volume: OCEAN_VOLUME }], 680);
+      }
     };
 
     const handleVisibility = () => {
@@ -199,6 +315,7 @@ export function OceanVideo() {
     document.addEventListener("visibilitychange", handleVisibility);
     window.addEventListener("pointerdown", retryPlayback, { passive: true });
     window.addEventListener("keydown", retryPlayback);
+    window.addEventListener(OCEAN_AUDIO_EVENT, handleAudioRequest);
     reducedMotion.addEventListener("change", handleMotionChange);
 
     if (reducedMotion.matches) handleMotionChange();
@@ -214,6 +331,7 @@ export function OceanVideo() {
       document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pointerdown", retryPlayback);
       window.removeEventListener("keydown", retryPlayback);
+      window.removeEventListener(OCEAN_AUDIO_EVENT, handleAudioRequest);
       reducedMotion.removeEventListener("change", handleMotionChange);
       videos().forEach((video) => video?.pause());
     };
@@ -227,6 +345,12 @@ export function OceanVideo() {
 
   const handleReady = (index: 0 | 1, video: HTMLVideoElement) => {
     readyRef.current[index] = true;
+    const shouldBeAudible =
+      soundEnabledRef.current && activeIndexRef.current === index;
+
+    video.muted = !shouldBeAudible;
+    video.volume = shouldBeAudible ? OCEAN_VOLUME : 0;
+
     if (index === 0) {
       setIsReady(true);
       setHasFailed(false);
@@ -270,7 +394,7 @@ export function OceanVideo() {
           style={{ opacity: index === 0 ? 1 : 0 }}
           src={SOURCE}
           autoPlay={index === 0}
-          muted
+          muted={!soundEnabled}
           loop
           playsInline
           preload="auto"
